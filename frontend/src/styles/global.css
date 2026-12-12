@@ -1,22 +1,138 @@
 :root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #1f2937;
-  background: #f8fafc;
+  font-family:
+    'Inter',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #182f42;
+  background: #f7fafc;
+  --ink: #182f42;
+  --muted: #53677b;
+  --primary: #155c9d;
+  --primary-hover: #104a7e;
+  --teal: #0d796d;
+  --border: #dfe7ed;
+  --blue-soft: #edf4fa;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
+  min-width: 320px;
 }
-
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  touch-action: manipulation;
+}
+a {
+  color: var(--primary);
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #73a9d0;
+  outline-offset: 4px;
+}
+main:focus {
+  outline: none;
+}
 main {
-  max-width: 48rem;
-  margin: 4rem auto;
-  padding: 1.5rem;
+  min-height: 65vh;
+}
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 2rem;
+  letter-spacing: -0.8px;
+}
+p {
+  overflow-wrap: break-word;
+}
+svg {
+  vertical-align: middle;
+}
+[hidden] {
+  display: none !important;
+}
+.container {
+  width: min(calc(100% - 48px), 1184px);
+  margin-inline: auto;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 24px;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 6px;
+}
+.skip-link:focus {
+  top: 16px;
+}
+::selection {
+  background: #d7e9f7;
+  color: #183c59;
 }
 
-h1 {
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+  h2 {
+    font-size: 1.7rem;
+    letter-spacing: -0.6px;
+  }
+  .desktop-break {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
