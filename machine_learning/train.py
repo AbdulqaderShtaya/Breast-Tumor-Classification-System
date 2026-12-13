@@ -1,9 +1,54 @@
-"""Placeholder for training a Logistic Regression pipeline in a later phase."""
+from pathlib import Path
+import json
 
-# TODO: Use Logistic Regression only, with diagnosis B = 0 and M = 1.
-# TODO: Split 70% training / 30% testing with random_state=42 and stratify=y.
-# TODO: Keep the test set untouched during fitting and model selection.
-# TODO: Fit preprocessing and Logistic Regression together in an sklearn Pipeline.
-# TODO: Fit transformations only on the training partition to prevent leakage.
-# TODO: Save the complete fitted pipeline with Joblib in machine_learning/models/.
-# TODO: Record the input feature names/order so Flask can load it without retraining.
+import joblib
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+data_path = BASE_DIR / "data/processed/cleaned_data.csv"
+model_path = BASE_DIR / "machine_learning/models/breast_cancer_model.joblib"
+contract_path = BASE_DIR / "machine_learning/models/model_contract.json"
+
+df = pd.read_csv(data_path)
+
+X = df.drop(columns=["diagnosis"])
+y = df["diagnosis"]
+
+X_train, X_test, y_train, _ = train_test_split(
+    X,
+    y,
+    test_size=0.3,
+    random_state=42,
+    stratify=y,
+)
+
+model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("classifier", LogisticRegression(max_iter=1000)),
+])
+
+model.fit(X_train, y_train)
+
+joblib.dump(model, model_path)
+
+contract = {
+    "features": X.columns.tolist(),
+    "feature_count": len(X.columns),
+    "input_type": "number",
+    "classes": {
+        "0": "Benign",
+        "1": "Malignant",
+    },
+}
+
+with open(contract_path, "w", encoding="utf-8") as file:
+    json.dump(contract, file, indent=4)
+
+print("Training samples:", len(X_train))
+print("Testing samples:", len(X_test))
+print("Model trained and saved successfully!")
+print("Model contract saved successfully!")
