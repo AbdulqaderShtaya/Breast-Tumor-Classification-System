@@ -1,13 +1,37 @@
-"""Placeholder for future preprocessing; no transformations run during setup."""
+from pathlib import Path
 
-# TODO: Inspect missing values.
-# TODO: Inspect duplicate rows and duplicate feature records separately.
-# TODO: Remove the completely empty Unnamed: 32 column.
-# TODO: Exclude the id column from model features.
-# TODO: Normalize inconsistent column names and retain the feature order.
-# TODO: Encode diagnosis: B = 0, M = 1.
-# TODO: Handle missing numeric values if necessary.
-# TODO: Apply StandardScaler after the train/test split.
-# TODO: Fit all preprocessing transformations on training data only.
-# TODO: Document the before-and-after cleaning results without inventing errors.
-# TODO: Preserve raw data; write future cleaned data only to data/processed/.
+import pandas as pd
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+data_path = BASE_DIR / "data/raw/breast_cancer.csv"
+clean_path = BASE_DIR / "data/processed/cleaned_data.csv"
+
+df = pd.read_csv(data_path)
+
+print("Original shape:", df.shape)
+print("Missing values before cleaning:", df.isnull().sum().sum())
+
+df = df.drop(columns=["id", "Unnamed: 32"])
+
+df.columns = df.columns.str.replace(" ", "_")
+
+df["diagnosis"] = df["diagnosis"].map({"B": 0, "M": 1})
+
+df = df.dropna()
+df = df.drop_duplicates()
+
+features = df.drop(columns=["diagnosis"])
+
+print("\nClean shape:", df.shape)
+print("Missing values after cleaning:", df.isnull().sum().sum())
+print("Duplicate rows after cleaning:", df.duplicated().sum())
+print("Duplicate feature rows:", features.duplicated().sum())
+
+print("\nData types after cleaning:")
+print(df.dtypes.value_counts())
+
+print("\nClass distribution:")
+print(df["diagnosis"].value_counts())
+
+df.to_csv(clean_path, index=False)
+print("\nCleaned dataset saved to:", clean_path)
